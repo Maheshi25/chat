@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Chat Application</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .chat-container {
+            width: 100%;
+            max-width: 800px;
+            height: 600px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .chat-header {
+            background: linear-gradient(to right, #4a6ee0, #6e8efb);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .chat-header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .status {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            font-size: 0.8rem;
+        }
+        
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #4ade80;
+            margin-right: 8px;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #f8fafc;
+        }
+        
+        .message {
+            margin-bottom: 16px;
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .message.received {
+            justify-content: flex-start;
+        }
+        
+        .message.sent {
+            justify-content: flex-end;
+        }
+        
+        .message-bubble {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            position: relative;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .received .message-bubble {
+            background-color: white;
+            border-top-left-radius: 4px;
+            color: #334155;
+        }
+        
+        .sent .message-bubble {
+            background: linear-gradient(to right, #4a6ee0, #6e8efb);
+            color: white;
+            border-top-right-radius: 4px;
+        }
+        
+        .message-info {
+            font-size: 0.7rem;
+            margin-top: 4px;
+            opacity: 0.7;
+            text-align: right;
+        }
+        
+        .received .message-info {
+            text-align: left;
+        }
+        
+        .chat-input {
+            display: flex;
+            padding: 16px;
+            background-color: white;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .message-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 24px;
+            outline: none;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .message-input:focus {
+            border-color: #6e8efb;
+            box-shadow: 0 0 0 2px rgba(110, 142, 251, 0.2);
+        }
+        
+        .send-button {
+            background: linear-gradient(to right, #4a6ee0, #6e8efb);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            margin-left: 12px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .send-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .send-button:active {
+            transform: scale(0.98);
+        }
+        
+        .typing-indicator {
+            padding: 8px 16px;
+            font-style: italic;
+            color: #64748b;
+            font-size: 0.9rem;
+            display: none;
+        }
+        
+        /* Responsive design */
+        @media (max-width: 600px) {
+            .chat-container {
+                height: 100vh;
+                border-radius: 0;
+            }
+            
+            .message-bubble {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>Simple Chat Application</h1>
+            <div class="status">
+                <div class="status-indicator"></div>
+                <span>Online</span>
+            </div>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="message received">
+                <div class="message-bubble">
+                    <p>Hello! Welcome to the chat application. How can I help you today?</p>
+                    <div class="message-info">Bot • 10:00 AM</div>
+                </div>
+            </div>
+            
+            <div class="message sent">
+                <div class="message-bubble">
+                    <p>Hi there! This is a great chat interface.</p>
+                    <div class="message-info">You • 10:01 AM</div>
+                </div>
+            </div>
+            
+            <div class="message received">
+                <div class="message-bubble">
+                    <p>Thank you! I'm glad you like it. You can type messages in the input field below and click send or press Enter.</p>
+                    <div class="message-info">Bot • 10:02 AM</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="typing-indicator" id="typingIndicator">
+            Bot is typing...
+        </div>
+        
+        <div class="chat-input">
+            <input type="text" class="message-input" id="messageInput" placeholder="Type your message here...">
+            <button class="send-button" id="sendButton">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M22 2L11 13" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageInput = document.getElementById('messageInput');
+            const sendButton = document.getElementById('sendButton');
+            const typingIndicator = document.getElementById('typingIndicator');
+            
+            // Function to add a message to the chat
+            function addMessage(text, isSent) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${isSent ? 'sent' : 'received'}`;
+                
+                const messageBubble = document.createElement('div');
+                messageBubble.className = 'message-bubble';
+                
+                const messageText = document.createElement('p');
+                messageText.textContent = text;
+                
+                const messageInfo = document.createElement('div');
+                messageInfo.className = 'message-info';
+                
+                const now = new Date();
+                const timeString = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                messageInfo.textContent = `${isSent ? 'You' : 'Bot'} • ${timeString}`;
+                
+                messageBubble.appendChild(messageText);
+                messageBubble.appendChild(messageInfo);
+                messageDiv.appendChild(messageBubble);
+                
+                chatMessages.appendChild(messageDiv);
+                
+                // Scroll to the bottom of the chat
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            // Function to simulate bot response
+            function botResponse(userMessage) {
+                // Show typing indicator
+                typingIndicator.style.display = 'block';
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                
+                // Simulate typing delay
+                setTimeout(() => {
+                    typingIndicator.style.display = 'none';
+                    
+                    let response;
+                    
+                    // Simple response logic based on user message
+                    if (userMessage.toLowerCase().includes('hello') || userMessage.toLowerCase().includes('hi')) {
+                        response = "Hello! How are you doing today?";
+                    } else if (userMessage.toLowerCase().includes('how are you')) {
+                        response = "I'm just a bot, but I'm functioning perfectly! Thanks for asking.";
+                    } else if (userMessage.toLowerCase().includes('help')) {
+                        response = "I'm here to help! This is a simple chat application. You can type any message and I'll respond.";
+                    } else if (userMessage.toLowerCase().includes('thank')) {
+                        response = "You're welcome! Is there anything else I can help with?";
+                    } else if (userMessage.toLowerCase().includes('bye') || userMessage.toLowerCase().includes('goodbye')) {
+                        response = "Goodbye! Feel free to come back anytime to chat.";
+                    } else {
+                        const responses = [
+                            "That's interesting! Tell me more.",
+                            "I see. What else is on your mind?",
+                            "Thanks for sharing that with me.",
+                            "I'm not sure I understand. Could you explain differently?",
+                            "That's a great point!",
+                            "I'm here to chat with you. What would you like to talk about?"
+                        ];
+                        response = responses[Math.floor(Math.random() * responses.length)];
+                    }
+                    
+                    addMessage(response, false);
+                }, 1500);
+            }
+            
+            // Function to send a message
+            function sendMessage() {
+                const message = messageInput.value.trim();
+                
+                if (message) {
+                    // Add user message
+                    addMessage(message, true);
+                    
+                    // Clear input
+                    messageInput.value = '';
+                    
+                    // Bot response
+                    botResponse(message);
+                }
+            }
+            
+            // Event listeners
+            sendButton.addEventListener('click', sendMessage);
+            
+            messageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            
+            // Focus on input when page loads
+            messageInput.focus();
+        });
+    </script>
+</body>
+</html>
